@@ -2,16 +2,12 @@ package com.blackrock.autosave.service;
 
 import com.blackrock.autosave.model.*;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class TemporalRuleService {
 
-    /**
-     * Apply Q and P rules in correct order.
-     * Step 1: Q override
-     * Step 2: P additive
-     */
     public List<Transaction> applyTemporalRules(
             List<Transaction> transactions,
             List<QPeriod> qPeriods,
@@ -21,69 +17,47 @@ public class TemporalRuleService {
             return Collections.emptyList();
         }
 
-        // Defensive copies
         List<Transaction> processed = new ArrayList<>(transactions);
 
-        // -----------------------------
-        // STEP 1 — APPLY Q RULES
-        // -----------------------------
-
-        // Sort Q periods:
-        // 1. Latest start first (descending)
-        // 2. If same start → preserve original order
         List<QPeriod> sortedQ = sortQPeriods(qPeriods);
 
         for (Transaction transaction : processed) {
 
+            LocalDateTime txDate =
+                    DateUtils.parse(transaction.getDate());
+
             for (QPeriod q : sortedQ) {
 
                 if (DateUtils.isWithinRange(
-                        transaction.getTimestamp(),
+                        txDate,
                         q.getStart(),
                         q.getEnd())) {
 
-                    // Override remanent
                     transaction.setRemanent(q.getFixed());
-                    break; // Only one Q applies (highest priority)
+                    break;
                 }
             }
-        }
 
-        // -----------------------------
-        // STEP 2 — APPLY P RULES
-        // -----------------------------
+            double extraTotal = 0.0;
 
-        if (pPeriods != null && !pPeriods.isEmpty()) {
+            for (PPeriod p : pPeriods) {
 
-            for (Transaction transaction : processed) {
+                if (DateUtils.isWithinRange(
+                        txDate,
+                        p.getStart(),
+                        p.getEnd())) {
 
-                double extraTotal = 0.0;
-
-                for (PPeriod p : pPeriods) {
-
-                    if (DateUtils.isWithinRange(
-                            transaction.getTimestamp(),
-                            p.getStart(),
-                            p.getEnd())) {
-
-                        extraTotal += p.getExtra();
-                    }
+                    extraTotal += p.getExtra();
                 }
-
-                transaction.setRemanent(
-                        transaction.getRemanent() + extraTotal
-                );
             }
-        }
 
+            transaction.setRemanent(
+                    transaction.getRemanent() + extraTotal
+            );
+        }
         return processed;
     }
 
-    /**
-     * Q priority sorting logic:
-     * - Latest start date first
-     * - If same start date → first in original list wins
-     */
     private List<QPeriod> sortQPeriods(List<QPeriod> qPeriods) {
 
         if (qPeriods == null || qPeriods.isEmpty()) {
@@ -114,9 +88,6 @@ public class TemporalRuleService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Wrapper to preserve original index.
-     */
     private static class QPeriodWrapper {
         QPeriod period;
         int index;

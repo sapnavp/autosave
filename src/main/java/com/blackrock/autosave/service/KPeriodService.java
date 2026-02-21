@@ -2,6 +2,7 @@ package com.blackrock.autosave.service;
 
 import com.blackrock.autosave.model.KPeriod;
 import com.blackrock.autosave.model.Transaction;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,7 +25,9 @@ public class KPeriodService {
             double sum = 0.0;
 
             for (Transaction t : transactions) {
-                if (isWithinRange(t.getTimestamp(), k.getStart(), k.getEnd())) {
+                LocalDateTime txDate = DateUtils.parse(t.getDate());
+
+                if (isWithinRange(txDate, k.getStart(), k.getEnd())) {
                     sum += t.getRemanent();
                 }
             }
@@ -43,6 +46,7 @@ public class KPeriodService {
                 (timestamp.isEqual(end) || timestamp.isBefore(end));
     }
 
+    @Getter
     public static class KResult {
         private LocalDateTime start;
         private LocalDateTime end;
@@ -54,8 +58,5 @@ public class KPeriodService {
             this.amount = amount;
         }
 
-        public LocalDateTime getStart() { return start; }
-        public LocalDateTime getEnd() { return end; }
-        public double getAmount() { return amount; }
     }
 }

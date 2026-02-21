@@ -1,11 +1,22 @@
 package com.blackrock.autosave.model;
-
-import lombok.Data;
-
-import java.time.LocalDateTime;
-
-@Data
 public class Expense {
-    private LocalDateTime timestamp;
+
+    private String timestamp; // "YYYY-MM-DD HH:mm:ss"
     private double amount;
+
+    public String getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(String timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
 }
