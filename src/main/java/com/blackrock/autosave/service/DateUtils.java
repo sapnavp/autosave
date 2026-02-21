@@ -12,11 +12,11 @@ public class DateUtils {
                 (timestamp.isEqual(end)   || timestamp.isBefore(end));
     }
 
-    private static final DateTimeFormatter FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+//    private static final DateTimeFormatter FORMATTER =
+//            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public static LocalDateTime parse(String date) {
-        return LocalDateTime.parse(date, FORMATTER);
-    }
+//    public static LocalDateTime parse(String date) {
+//        return LocalDateTime.parse(date, FORMATTER);
+//    }
 
 }

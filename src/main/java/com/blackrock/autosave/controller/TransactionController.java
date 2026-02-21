@@ -1,10 +1,10 @@
 package com.blackrock.autosave.controller;
 
-import com.blackrock.autosave.model.ParseRequest;
-import com.blackrock.autosave.model.Transaction;
-import com.blackrock.autosave.model.ValidatorRequest;
-import com.blackrock.autosave.model.ValidatorResponse;
+import com.blackrock.autosave.model.*;
+import com.blackrock.autosave.service.TemporalFilterService;
 import com.blackrock.autosave.service.TransactionService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,28 +16,42 @@ import java.util.List;
 @RequestMapping("/blackrock/challenge/v1")
 public class TransactionController {
 
-    private final TransactionService transactionService;
+    @Autowired
+    private TransactionService transactionService;
+    @Autowired
+    private TemporalFilterService service;
 
-    public TransactionController(TransactionService transactionService) {
-        this.transactionService = transactionService;
-    }
+//    public TransactionController(TransactionService transactionService) {
+//        this.transactionService = transactionService;
+//    }
+//    public TransactionController(TemporalFilterService service) {
+//        this.service = service;
+//    }
 
-    // -------------------------
-    // 1. transactions:parse
-    // -------------------------
+
     @PostMapping("/transactions:parse")
     public List<Transaction> parse(@RequestBody ParseRequest request) {
         return transactionService.parse(request.getExpenses());
     }
 
-    // -------------------------
-    // 2. transactions:validator
-    // -------------------------
     @PostMapping("/transactions:validator")
     public ValidatorResponse validate(@RequestBody ValidatorRequest request) {
         return transactionService.validate(
                 request.getWage(),
                 request.getTransactions()
         );
+    }
+    @PostMapping("/transactions:filter")
+    public ResponseEntity<FilterResponse> filter(
+            @RequestBody FilterRequest request) {
+
+        FilterResponse response = service.filter(
+                request.getTransactions(),
+                request.getQ(),
+                request.getP(),
+                request.getK()
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

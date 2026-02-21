@@ -25,7 +25,7 @@ public class TransactionService {
 
             double amount = expense.getAmount();
 
-            double ceiling = Math.ceil(amount);
+            double ceiling = Math.ceil(amount / 100.0) * 100;
             double remanent = ceiling - amount;
 
             Transaction transaction = new Transaction(

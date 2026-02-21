@@ -1,5 +1,12 @@
 package com.blackrock.autosave.model;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
 public class InvalidTransaction extends Transaction{
     private String message;
 
@@ -8,7 +15,4 @@ public class InvalidTransaction extends Transaction{
         this.message = message;
     }
 
-    public String getMessage() {
-        return message;
-    }
 }

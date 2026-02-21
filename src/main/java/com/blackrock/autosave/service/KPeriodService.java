@@ -25,9 +25,8 @@ public class KPeriodService {
             double sum = 0.0;
 
             for (Transaction t : transactions) {
-                LocalDateTime txDate = DateUtils.parse(t.getDate());
 
-                if (isWithinRange(txDate, k.getStart(), k.getEnd())) {
+                if (isWithinRange(t.getDate(), k.getStart(), k.getEnd())) {
                     sum += t.getRemanent();
                 }
             }

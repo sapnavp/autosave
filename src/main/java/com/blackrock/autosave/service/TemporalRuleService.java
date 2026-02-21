@@ -23,13 +23,10 @@ public class TemporalRuleService {
 
         for (Transaction transaction : processed) {
 
-            LocalDateTime txDate =
-                    DateUtils.parse(transaction.getDate());
-
             for (QPeriod q : sortedQ) {
 
                 if (DateUtils.isWithinRange(
-                        txDate,
+                        transaction.getDate(),
                         q.getStart(),
                         q.getEnd())) {
 
@@ -43,7 +40,7 @@ public class TemporalRuleService {
             for (PPeriod p : pPeriods) {
 
                 if (DateUtils.isWithinRange(
-                        txDate,
+                        transaction.getDate(),
                         p.getStart(),
                         p.getEnd())) {
 

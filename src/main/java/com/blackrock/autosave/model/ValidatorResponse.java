@@ -1,7 +1,10 @@
 package com.blackrock.autosave.model;
 
+import lombok.Getter;
+
 import java.util.List;
 
+@Getter
 public class ValidatorResponse {
     private List<Transaction> valid;
     private List<InvalidTransaction> invalid;
@@ -15,7 +18,4 @@ public class ValidatorResponse {
         this.duplicate = duplicate;
     }
 
-    public List<Transaction> getValid() { return valid; }
-    public List<InvalidTransaction> getInvalid() { return invalid; }
-    public List<Transaction> getDuplicate() { return duplicate; }
 }
